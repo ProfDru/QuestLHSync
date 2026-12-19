@@ -24,7 +24,7 @@ Source: https://github.com/TsudaKageyu/minhook
 
 The Magisk module ships `frida-inject` 17.10.0 for android-arm64, unmodified,
 as published on Frida's GitHub release. It is not in this repository:
-`magisk/build_module.py` downloads it and checks its SHA-256.
+`packages/headset_drivers/quest_driver/build_module.py` downloads it and checks its SHA-256.
 
 Copyright (C) Ole André Vadla Ravnås and contributors. Licensed under the
 wxWindows Library Licence, Version 3.1.

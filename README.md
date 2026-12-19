@@ -164,37 +164,133 @@ patches nothing on disk. On the Frame, `lhsyncd` logs to the user journal
   `vrpathreg removedriver "C:\path\to\questlhsync"` and delete
   `%LOCALAPPDATA%\QuestLHSync`.
 
-## Building
+# Building
+## Prerequisites
+### Linting
+This project uses `clang-tidy` for linting. You'll get a warning if you
+don't have this installed. On windows you can trivially install clang-tidy by running:
+```
+winget install llvm
+```
 
-Visual Studio 2022 with C++, the Android NDK, [Zig](https://ziglang.org) and
-Python 3:
+As a funny quirk, the installer doesn't add the installed LLVM tools to your PATH,
+so you may need to do this manually if cmake still isn't picking it up.
+The repository's `.clang-tidy` enables static analyzer and performance checks.
+
+In VS Code, use **C/C++: Select a Configuration** to switch between Win32,
+Steam Frame and Quest IntelliSense. The Frame configuration expects Zig in
+`.tools\zig`; the Quest configuration expects NDK 27.2.12479018 in the default
+Android SDK location. Adjust `.vscode\c_cpp_properties.json` for other paths.
+Select the platform matching the file being edited; the Windows CMake project
+does not provide headset compiler settings.
+
+### Dependencies
+Building packages for the Steam Frame and the Quest headsets requires the Android SDK,
+Android NDK, Zig and Python 3. You absolutely need Python 3, but you can automatically
+download local copies of the other dependencies as a part of the build process by setting
+`QUESTLHSYNC_AUTO_INSTALL_BUILD_TOOLS` to `ON`. Cmake presets to do this automatically
+are provided.
+
+`package_release` builds the PC binaries, Quest module and Steam Frame package,
+then assembles `out\release-<version>\`. It uses your existing Android SDK/NDK
+and Zig installations by default; it does not install toolchains automatically.
+Point CMake at custom locations when configuring:
 
 ```
-build.bat                        SteamVR driver + dashboard app (SteamVR closed) + out\QuestLHSync-Installer.exe
-build.bat installer              only the installer
-python magisk\build_module.py    Quest module (Magisk), into out\
-python frame\build.py            Steam Frame package, into out\
-python release.py                the release files, into out\release-<version>\
-python install.py                register driver\questlhsync with SteamVR
+cmake --preset windows-msvc -DQUESTLHSYNC_ANDROID_SDK_ROOT="C:\Android\Sdk" -DQUESTLHSYNC_ZIG_EXECUTABLE="C:\Tools\zig\zig.exe"
+```
+
+Set `QUESTLHSYNC_ANDROID_NDK_HOME` instead when NDK isn't under the SDK's
+`ndk\` directory. Or enable `-DQUESTLHSYNC_AUTO_INSTALL_BUILD_TOOLS=ON` to
+download missing toolchains; NDK goes into the Android SDK and Zig into the
+ignored `.tools\zig` directory. Zig is the compiler used to cross-build the
+Steam Frame Linux binaries from Windows. The Quest build downloads Frida on
+first run.
+
+The `package_quest_module` and `package_frame_module` targets build each device
+package separately and write their packages to `out\`. `quest_daemon` builds the
+Quest executable as a CMake ExternalProject using the Android NDK in a separate
+build directory.
+`frame_binaries` builds the Frame daemon and SteamVR driver in a separate Linux
+ARM64 CMake ExternalProject using Zig. Python assembles the device archives;
+the Quest packager also verifies Frida.
+
+
+## Workflow
+Visual Studio 2022 with C++, Ninja on PATH, CMake 3.21+, the Android NDK,
+[Zig](https://ziglang.org) and Python 3:
+
+Run these commands from an **x64 Native Tools Command Prompt for VS 2022** so
+Ninja can find MSVC and the Windows SDK. In VS Code, select the `windows-msvc`
+configure preset and an x64 MSVC environment.
+
+```
+cmake --preset windows-msvc
+cmake --build --preset windows-release
+cmake --build --preset windows-release --target QuestLHSyncInstaller
+cmake --build --preset windows-release --target package_release
+python install.py                register out\steamvr\questlhsync with SteamVR
 python install.py headset        install the module over adb, no reboot
 ```
+The CMake build produces:
+- A SteamVR driver
+- A dashboard app
+- An installer
+- A replay debugging tool
+- A network test application
 
-Zig cross-compiles the Steam Frame package (`zig` on PATH, or `ZIG` set to it).
-On the Frame itself or any arm64 Linux, `frame/build.py` uses `cc` and `c++`
-instead.
+The PC driver package is staged in `out\steamvr\questlhsync`. If you previously
+registered `driver\questlhsync`, unregister that old path with SteamVR's
+`vrpathreg removedriver` before running `python install.py` to register the new
+one. Keep SteamVR closed while changing registrations.
+
+Use `cmake --build --preset windows-release --target qlhs_replay` or
+`cmake --build --preset windows-release --target qlhs_nettest` to build either
+
+To obtain Steam Frame calibration for `qlhs_replay`, enable SSH on the Frame
+and run from the project directory:
+
+```
+python packages\pc\replay\get_frame_calibration.py steamos@frame
+```
+
+The script uses OpenSSH and saves `out\frame-calibration.json`. Pass `--output`
+to choose another path; existing files are not overwritten. Use that file with
+`qlhs_replay --calib`. Keep the device-specific calibration private.
+
+For a separate build directory with automatic toolchain downloads enabled,
+use the release presets:
+
+```
+cmake --preset windows-msvc-package
+cmake --build --preset windows-package-release
+```
+
+On the Frame itself or any arm64 Linux with compatible glibc, configure
+`packages/headset_drivers/steamframe_driver` as a standalone CMake project and
+build its `package_frame_module` target with the native compiler.
 
 The Steam Frame's installer app is a Flatpak, built on Linux for the machine's
 own architecture (so on the Frame, or any arm64 Linux) with
-`python3 frame/installer/build.py`, into
+`python3 packages/headset_drivers/steamframe_driver/installer/build.py`, into
 `out/QuestLHSync-frame-installer-<version>.flatpak`. It needs flatpak-builder
 and the GNOME SDK:
 `flatpak install --user flathub org.flatpak.Builder org.gnome.Sdk//50`.
+It also has a standalone CMake target for Linux:
+
+```
+cmake -S packages/headset_drivers/steamframe_driver/installer -B build/frame-installer
+cmake --build build/frame-installer --target package_frame_installer
+```
+
 `release.py` adds it to the release files as `QuestLHSync-frame-installer.flatpak`
 when it's in `out/`.
 
-`lhsyncd`'s core (`src/headset/lhsyncd.c`) is shared by both headsets; each adds
-its own side behind `src/headset/headset.h` (`magisk/src/quest.c`,
-`frame/src/frame.c`).
+`lhsyncd`'s core (`packages/headset/lhsyncd.c`) is shared by both headsets; each adds
+its own side behind `packages/headset/headset.h`
+(`packages/headset_drivers/quest_driver/src/quest.c`,
+`packages/headset_drivers/steamframe_driver/src/frame.c`). CMake builds the
+`lhsyncd_core` object library separately for each platform's toolchain.
 
 ## License
 
