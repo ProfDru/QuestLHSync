@@ -1,7 +1,9 @@
 build/
 out/
+.tools/
 driver/questlhsync/bin/
 magisk/build/
 magisk/frida/
+packaging/quest_driver/magisk/frida/
 frame/build/
 __pycache__/

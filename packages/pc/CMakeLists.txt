@@ -1,0 +1,6 @@
+add_subdirectory(qlhs_status)
+add_subdirectory(driver)
+add_subdirectory(installer)
+add_subdirectory(nettest)
+add_subdirectory(overlay)
+add_subdirectory(replay)

@@ -1,0 +1,8 @@
+get_filename_component(QUESTLHSYNC_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+set(VERSION_HEADER "${QUESTLHSYNC_ROOT}/packages/pc/qlhs_status/qlhs_status.h")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${VERSION_HEADER}")
+file(STRINGS "${VERSION_HEADER}" RELEASE_LINE REGEX "^#define QLHS_RELEASE \"[^\"]+\"")
+if(NOT RELEASE_LINE)
+  message(FATAL_ERROR "QLHS_RELEASE not found in ${VERSION_HEADER}")
+endif()
+string(REGEX REPLACE "^#define QLHS_RELEASE \"([^\"]+)\".*" "\\1" RELEASE_VERSION "${RELEASE_LINE}")

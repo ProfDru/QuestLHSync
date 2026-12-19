@@ -1,0 +1,68 @@
+{
+    "configurations": [
+        {
+            "name": "Win32",
+            "includePath": [
+                "${workspaceFolder}/packages/pc/**",
+                "${workspaceFolder}/third_party/openvr/headers",
+                "${workspaceFolder}/third_party/minhook/include"
+            ],
+            "defines": [
+                "_DEBUG",
+                "UNICODE",
+                "_UNICODE"
+            ],
+            "windowsSdkVersion": "10.0.26100.0",
+            "compilerPath": "cl.exe",
+            "cStandard": "c17",
+            "cppStandard": "c++23",
+            "intelliSenseMode": "windows-msvc-x64",
+            "configurationProvider": "ms-vscode.cmake-tools"
+        },
+        {
+            "name": "Steam Frame (Linux ARM64)",
+            "includePath": [
+                "${workspaceFolder}/src/headset",
+                "${workspaceFolder}/third_party/openvr/headers",
+                "${workspaceFolder}/.tools/zig/lib/libcxx/include",
+                "${workspaceFolder}/.tools/zig/lib/libcxxabi/include",
+                "${workspaceFolder}/.tools/zig/lib/include",
+                "${workspaceFolder}/.tools/zig/lib/libc/include/aarch64-linux-gnu",
+                "${workspaceFolder}/.tools/zig/lib/libc/include/generic-glibc",
+                "${workspaceFolder}/.tools/zig/lib/libc/include/aarch64-linux-any",
+                "${workspaceFolder}/.tools/zig/lib/libc/include/any-linux-any",
+                "${workspaceFolder}/.tools/zig/lib/libunwind/include"
+            ],
+            "defines": [
+                "__GLIBC_MINOR__=31",
+                "_LIBCPP_HAS_THREADS=1",
+                "_LIBCPP_HAS_MONOTONIC_CLOCK=1",
+                "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_NONE",
+                "_LIBCPP_ASSERTION_SEMANTIC_DEFAULT=_LIBCPP_ASSERTION_SEMANTIC_IGNORE"
+            ],
+            "compilerPath": "C:/Program Files/LLVM/bin/clang.exe",
+            "compilerArgs": [
+                "--target=aarch64-linux-gnu",
+                "-nostdinc"
+            ],
+            "cStandard": "gnu17",
+            "cppStandard": "c++23",
+            "intelliSenseMode": "linux-clang-arm64"
+        },
+        {
+            "name": "Quest (Android ARM64)",
+            "includePath": [
+                "${workspaceFolder}/src/headset",
+                "${workspaceFolder}/packages/headset_drivers/lhsyncd"
+            ],
+            "compilerPath": "${env:LOCALAPPDATA}/Android/Sdk/ndk/27.2.12479018/toolchains/llvm/prebuilt/windows-x86_64/bin/clang.exe",
+            "compilerArgs": [
+                "--target=aarch64-linux-android29"
+            ],
+            "cStandard": "gnu17",
+            "cppStandard": "c++23",
+            "intelliSenseMode": "linux-clang-arm64"
+        }
+    ],
+    "version": 4
+}

@@ -1,6 +1,6 @@
 """QuestLHSync installer for a source checkout (the release zip needs no Python: see README.md).
 
-  python install.py          PC (SteamVR closed): register driver\\questlhsync with SteamVR, in place
+  python install.py          PC (SteamVR closed): register out\\steamvr\\questlhsync with SteamVR, in place
   python install.py headset  Quest Pro, 3 or 3S over adb: install the Magisk module and start lhsyncd now (no reboot)
   python install.py remove   PC (SteamVR closed): unregister the driver (%LOCALAPPDATA%\\QuestLHSync is kept)
 """
@@ -11,11 +11,10 @@ import subprocess
 import sys
 import time
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "magisk"))
-from build_module import VERSION  # noqa: E402
+from qlhs_version import VERSION
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DRIVER = os.path.join(HERE, "driver", "questlhsync")
+DRIVER = os.path.join(HERE, "out", "steamvr", "questlhsync")
 MODULE = os.path.join(HERE, "out", f"QuestLHSync-quest-module-{VERSION.lstrip('v')}.zip")
 
 
@@ -41,7 +40,7 @@ def pc():
     if steamvr_running():
         sys.exit("close SteamVR first")
     if not os.path.exists(os.path.join(DRIVER, "bin", "win64", "driver_questlhsync.dll")):
-        sys.exit("build the driver first: build.bat")
+        sys.exit("build the driver first: run cmake --preset windows-msvc, then cmake --build --preset windows-release")
     subprocess.run([vrpathreg(), "adddriver", DRIVER], check=True)
     print("driver registered:", DRIVER)
     print("done: start SteamVR")
@@ -64,7 +63,7 @@ def adb_exe():
 
 def headset():
     if not os.path.exists(MODULE):
-        sys.exit(f"build the module first: python magisk\\build_module.py ({MODULE} missing)")
+        sys.exit(f"build the module first: cmake --build --preset windows-release --target package_quest_module ({MODULE} missing)")
     adb_path = adb_exe()
 
     def adb(*args, check=True, **kw):
