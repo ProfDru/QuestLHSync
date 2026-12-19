@@ -15,7 +15,7 @@
             "windowsSdkVersion": "10.0.26100.0",
             "compilerPath": "cl.exe",
             "cStandard": "c17",
-            "cppStandard": "c++20",
+            "cppStandard": "c++23",
             "intelliSenseMode": "windows-msvc-x64",
             "configurationProvider": "ms-vscode.cmake-tools"
         },
@@ -46,20 +46,21 @@
                 "-nostdinc"
             ],
             "cStandard": "gnu17",
-            "cppStandard": "c++20",
+            "cppStandard": "c++23",
             "intelliSenseMode": "linux-clang-arm64"
         },
         {
             "name": "Quest (Android ARM64)",
             "includePath": [
-                "${workspaceFolder}/src/headset"
+                "${workspaceFolder}/src/headset",
+                "${workspaceFolder}/packages/headset_drivers/lhsyncd"
             ],
             "compilerPath": "${env:LOCALAPPDATA}/Android/Sdk/ndk/27.2.12479018/toolchains/llvm/prebuilt/windows-x86_64/bin/clang.exe",
             "compilerArgs": [
                 "--target=aarch64-linux-android29"
             ],
             "cStandard": "gnu17",
-            "cppStandard": "c++20",
+            "cppStandard": "c++23",
             "intelliSenseMode": "linux-clang-arm64"
         }
     ],
