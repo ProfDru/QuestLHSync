@@ -13,7 +13,10 @@ add_custom_target(stage_steamvr_resources
 
 add_library(driver_core STATIC
   src/sync.cpp
-  src/net.cpp)
+  src/net.cpp
+  src/net/net.cpp
+  src/net/discovery.cpp
+)
 target_include_directories(driver_core PUBLIC src/)
 target_link_libraries(driver_core PRIVATE ws2_32 iphlpapi)
 target_compile_options(driver_core PRIVATE /utf-8)
@@ -22,8 +25,8 @@ set_windows_compile_options(driver_core)
 add_library(questlhsync_driver SHARED
   src/driver_main.cpp
   src/gravity.cpp
-  src/relations.cpp)
-
+  src/relations.cpp
+)
 target_link_libraries(questlhsync_driver PRIVATE
   driver_core
   openvr_headers
