@@ -12,7 +12,7 @@
 #include <winsock2.h>
 
 namespace qlhs::net::sockets {
-class UDPSocket : Socket {
+class UDPSocket : public Socket {
 
   public:
 	UDPSocket();
@@ -24,6 +24,9 @@ class UDPSocket : Socket {
 	/// @brief Set this as a broadcast socket
 	/// @param port Port to bind it to
 	void BindToAllNetworkInterfaces(std::uint16_t port);
+
+	/// @brief Broadcast a message.
+	void BroadcastMessage(std::span<const char> bytes);
 
   private:
 	void obtain_udp_socket();
