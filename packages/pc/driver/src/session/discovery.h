@@ -1,12 +1,12 @@
-#include <WinSock2.h>
-#include <array>
+#include "net/sockets/udpsocket.h"
+
 #include <chrono>
 #include <functional>
 #include <optional>
 #include <string>
 #include <thread>
 
-namespace qlhs::net {
+namespace qlhs::session {
 static const int default_listener_port = 47281;
 using DiscoveryCallback = std::function<void(const std::string&)>;
 
@@ -32,22 +32,14 @@ class Discovery {
 	/// @brief Discovers new UDP Connections
 	std::thread worker_thread;
 
-	///@brief timeout settings. Fixed to 100ms for now.
-	/// A longer time here means less stress on the cpu, but italso delays
-	/// sending new broadcasts, and destroying this object.
-	timeval timeout{.tv_sec = 0, .tv_usec = 100000};
-
-	/// @brief Socket that's actively being used for discovery.
-	SOCKET discovery_socket;
+	/// @brief The socket for broadcasting
+	net::sockets::UDPSocket socket;
 
 	/// @brief How long before sending a new broadcast message.
 	std::chrono::milliseconds discover_frequency = std::chrono::milliseconds(500);
 
 	/// @brief Port broadcasts are sent from, and responses are listened for on
 	int port;
-
-	/// @brief Input buffer for the udp socket.
-	std::array<char, 2048> input_buffer;
 
 	/// @brief The function called on discovery
 	DiscoveryCallback on_discover_callback;
@@ -68,13 +60,6 @@ class Discovery {
 
 	/// @brief Main discovery loop to look for connections
 	void discover_loop();
-
-	/// @brief Setup the internal socket
-	/// @param port Port to open the socket on
-	SOCKET init_socket(int port);
 };
 
-/// @brief Start a new Discovery Instance
-/// @return
-Discovery StartListening();
-} // namespace qlhs::net
+} // namespace qlhs::session
