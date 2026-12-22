@@ -16,6 +16,10 @@ add_library(driver_core STATIC
   src/net.cpp
   src/net/net.cpp
   src/net/discovery.cpp
+  src/net/sockets/tcpsocket.cpp
+  src/net/sockets/udpsocket.cpp
+  src/net/sockets/socket_base.cpp
+  src/net/sockets/wsatoken.cpp
 )
 target_include_directories(driver_core PUBLIC src/)
 target_link_libraries(driver_core PRIVATE ws2_32 iphlpapi)
