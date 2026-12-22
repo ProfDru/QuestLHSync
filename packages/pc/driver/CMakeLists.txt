@@ -12,18 +12,26 @@ add_custom_target(stage_steamvr_resources
   VERBATIM)
 
 add_library(driver_core STATIC
-  sync.cpp
-  net.cpp)
-target_include_directories(driver_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+  src/sync.cpp
+  src/net.cpp
+  src/net/net.cpp
+  src/net/sockets/tcpsocket.cpp
+  src/net/sockets/udpsocket.cpp
+  src/net/sockets/socket_base.cpp
+  src/net/sockets/wsatoken.cpp
+  src/session/discovery.cpp
+  src/session/headset_info.cpp
+)
+target_include_directories(driver_core PUBLIC src/)
 target_link_libraries(driver_core PRIVATE ws2_32 iphlpapi)
 target_compile_options(driver_core PRIVATE /utf-8)
 set_windows_compile_options(driver_core)
 
 add_library(questlhsync_driver SHARED
-  driver_main.cpp
-  gravity.cpp
-  relations.cpp)
-
+  src/driver_main.cpp
+  src/gravity.cpp
+  src/relations.cpp
+)
 target_link_libraries(questlhsync_driver PRIVATE
   driver_core
   openvr_headers
@@ -35,6 +43,7 @@ target_link_libraries(questlhsync_driver PRIVATE
   ole32
   setupapi
   hid)
+target_include_directories(questlhsync_driver PUBLIC src/)
 set_windows_compile_options(questlhsync_driver)
 set_target_properties(questlhsync_driver PROPERTIES
   PREFIX ""
