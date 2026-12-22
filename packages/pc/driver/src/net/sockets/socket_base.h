@@ -1,4 +1,4 @@
-
+#pragma once
 #include "wsatoken.h"
 
 #include <WinSock2.h>
