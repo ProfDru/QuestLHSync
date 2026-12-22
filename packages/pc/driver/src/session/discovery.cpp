@@ -1,5 +1,6 @@
 #include "discovery.h"
 
+#include <algorithm>
 #include <system_error>
 namespace qlhs::session {
 
@@ -16,6 +17,39 @@ Discovery::Discovery(DiscoveryCallback callback) : on_discover_callback(std::mov
 }
 
 void Discovery::on_packet_received(const std::string& data) { on_discover_callback(data); }
+
+std::optional<HeadsetInfo> Discovery::parse_response(const std::string& data) {
+	std::string header;
+	std::string port;
+
+	// Our input is plaintext delimited by whitespace (for now) so we can pull
+	// everything we need need out by utilizing a string stream. No I don't know
+	// how fast this is, but it should be much safer.
+	std::istringstream stream{data};
+	HeadsetInfo response;
+	if (!(stream >> header >> response.version >> response.serial >> port))
+		return std::nullopt;
+
+	// If it doesn't have the QLHS header, exit early.
+	if (header != "QLHS")
+		return std::nullopt;
+
+	// Try to convert port text to an integer
+	const auto from_chars_result = std::from_chars(port.data(), port.data() + port.size(), response.port);
+	if (from_chars_result.ec != std::errc{} || from_chars_result.ptr != port.data() + port.size())
+		return std::nullopt;
+	if (response.port == 0)
+		return std::nullopt;
+
+	// The model is optional, so don't fail if it doesn't work out
+	stream >> response.model;
+
+	// In the original code, the model's underscores are replaced with spaces
+	// so do that here too.
+	std::ranges::replace(response.model, '_', ' ');
+
+	return response;
+}
 
 void Discovery::discover_loop() {
 	while (running) {
@@ -40,6 +74,7 @@ std::optional<std::string> Discovery::recieve_packet() {
 		return std::nullopt;
 	}
 
+	// Need to swap this out for receive from so I can grab the IP too.
 	auto char_arr = socket.Receive();
 	if (!char_arr) {
 		return std::nullopt;

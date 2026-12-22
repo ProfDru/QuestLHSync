@@ -1,3 +1,4 @@
+#include "headset_info.h"
 #include "net/sockets/udpsocket.h"
 
 #include <chrono>
@@ -57,6 +58,11 @@ class Discovery {
 	///@brief Executed when a new connection is found
 	///@param data Data to be sent to the callback function
 	void on_packet_received(const std::string& data);
+
+	/// @brief Parse a response from a potential headset
+	/// @param data
+	/// @return HeadsetInfo if we could parse, nullopt otherwise
+	std::optional<HeadsetInfo> parse_response(const std::string& data);
 
 	/// @brief Main discovery loop to look for connections
 	void discover_loop();

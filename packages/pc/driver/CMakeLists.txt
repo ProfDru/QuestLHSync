@@ -20,6 +20,7 @@ add_library(driver_core STATIC
   src/net/sockets/socket_base.cpp
   src/net/sockets/wsatoken.cpp
   src/session/discovery.cpp
+  src/session/headset_info.cpp
 )
 target_include_directories(driver_core PUBLIC src/)
 target_link_libraries(driver_core PRIVATE ws2_32 iphlpapi)
